@@ -1,0 +1,11 @@
+flowchart TD
+    A["Policy and proposed reply"] --> B["Split claims and preserve conditions"]
+    B --> C{"Exact match or direct conflict?"}
+    C -->|Yes| D["Keep the rule verdict"]
+    C -->|No| E{"Semantic mode enabled?"}
+    E -->|No| F["Unsupported for review"]
+    E -->|Yes| G["Retrieve up to three passages"]
+    G --> H["Check inference, scope and quantities"]
+    H --> I{"Consistent decisive evidence?"}
+    I -->|No| F
+    I -->|Yes| J["Supported or contradicted"]

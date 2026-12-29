@@ -35,6 +35,14 @@ python3 checker.py --reference 'Helmets are free. Delivery costs $8.' --answer '
 | locks are included | unsupported | The policy says nothing about locks. |
 | Delivery costs $12. | contradicted | The policy sets the price at $8. |
 
+[Project guide](./project.md)
+
+## Architecture
+
+![policy-claim-checker — Architecture](docs/diagrams/readme-1.png)
+
+[Open full-size diagram](docs/diagrams/readme-1.png) · [Mermaid source](docs/diagrams/readme-1.mmd)
+
 ## How rules mode decides
 
 1. Split both texts at sentence boundaries, semicolons and newlines. Split “and” or “but” when each side has a recognized verb and no recognized condition could apply to both.
