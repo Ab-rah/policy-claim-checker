@@ -1,6 +1,23 @@
 # Policy claim checker
 
-Does a support answer promise more than the policy says? Run five fictional bike rental examples with Python 3.9+ from this directory. No packages, API keys or network access are needed.
+Check an AI support reply against a policy, one claim at a time. Each result includes a verdict, a reason and the relevant policy wording when available.
+
+| Mode | When to use it | Entry point |
+| --- | --- | --- |
+| Rules (default) | Check direct matches and explicit conflicts offline | [checker.py](checker.py) |
+| Hybrid | Check unresolved claims for paraphrases using local models | [semantic.py](semantic.py) |
+| Compare | Inspect both verdicts side by side and download JSON | [Streamlit setup](#optional-hybrid-checker-and-streamlit-app) |
+
+## Quick start
+
+Clone the repository once, or skip this step if you already have a checkout.
+
+```sh
+git clone https://github.com/Ab-rah/policy-claim-checker.git
+cd policy-claim-checker
+```
+
+Run the five [bike rental examples](examples.py) with Python 3.9+. The default checker needs no extra packages, API keys or network access.
 
 ```sh
 python3 checker.py
@@ -18,7 +35,7 @@ python3 checker.py --reference 'Helmets are free. Delivery costs $8.' --answer '
 | locks are included | unsupported | The policy says nothing about locks. |
 | Delivery costs $12. | contradicted | The policy sets the price at $8. |
 
-## How it decides
+## How rules mode decides
 
 1. Split both texts at sentence boundaries, semicolons and newlines. Split “and” or “but” when each side has a recognized verb and no recognized condition could apply to both.
 2. Compare complete statements after normalizing case, whitespace, trailing periods and exclamation marks, and a few contractions. Keeping conditions matters. If cancellation requires a receipt, repeating the deadline alone leaves the claim unsupported.
@@ -33,7 +50,7 @@ python3 checker.py --reference 'Helmets are free. Delivery costs $8.' --answer '
 python3 -m unittest -v
 ```
 
-The tests run the same cases as the demo and check edge cases including negation, changed units, shared conditions and empty text.
+The [baseline tests](test_checker.py) run the same cases as the demo and check edge cases including negation, changed units, shared conditions and empty text.
 
 ## Rules mode limitations
 
@@ -76,7 +93,7 @@ python benchmark.py
 RUN_MODELS=1 python -m unittest -v
 ```
 
-The benchmark prints each expected verdict alongside both predictions. A case passes only when the whole list matches in order. A false approval means a claim was marked supported when its label was unsupported or contradicted. The optional integration tests also exercise the Streamlit form and the helmet paraphrase. Without RUN_MODELS the fast suite skips these four tests.
+The [benchmark](benchmark.py) prints each expected verdict alongside both predictions. A case passes only when the whole list matches in order. A false approval means a claim was marked supported when its label was unsupported or contradicted. The [optional integration tests](test_semantic.py) also exercise the Streamlit form and the helmet paraphrase. The default suite runs 12 tests and skips four integration tests. Set `RUN_MODELS=1` to run all 16.
 
 ### Observed results
 
