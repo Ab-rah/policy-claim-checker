@@ -74,17 +74,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference")
     parser.add_argument("--answer")
+    parser.add_argument("--semantic", action="store_true", help="verify unmatched claims with local models")
     args = parser.parse_args()
+    run = check
+    if args.semantic:
+        from semantic import check_semantic
+        run = check_semantic
     if args.reference is None and args.answer is None:
         from examples import POLICY, CASES
         print("Policy:", POLICY)
         for name, answer, _ in CASES:
             print("\n" + name, answer)
-            for item in check(POLICY, answer):
+            for item in run(POLICY, answer):
                 print(f"  {item['verdict']:13} {item['claim']} — {item['reason']}")
                 if item["policy_text"]:
                     print(" " * 16 + "Policy:", item["policy_text"])
     elif args.reference is None or args.answer is None:
         parser.error("supply both --reference and --answer, or neither for the demo")
     else:
-        print(json.dumps(check(args.reference, args.answer), indent=2, ensure_ascii=False))
+        print(json.dumps(run(args.reference, args.answer), indent=2, ensure_ascii=False))
